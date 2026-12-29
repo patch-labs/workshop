@@ -62,14 +62,15 @@ jobs:
       result: ${{ steps.test.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { ref: "${{ needs.pick.outputs.sha }}", persist-credentials: false }
+        with: { path: shop, persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: work, ref: "${{ needs.pick.outputs.sha }}", persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24 }
       - id: test
         continue-on-error: true
         timeout-minutes: 10
-        working-directory: current
-        run: node --test "tests/**/*.test.mjs"
+        run: node shop/checks/test.mjs work/current
 
   publish:
     needs: [pick, checks, tests]

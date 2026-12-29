@@ -1,12 +1,15 @@
-// What must be true every day, before anything reaches a public repo. Reads files, never runs them.
+// What must be true each time, before anything reaches a public repo. Reads files, never runs them.
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { groupOf, TYPES } from "../state/types.mjs";
 
 const MB = 1024 * 1024;
 const LIMITS = { files: 300, file: 10 * MB, total: 25 * MB };
 const SECRETS = /gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|sk-(ant|proj)-[\w-]{20,}|AKIA[0-9A-Z]{16}|hf_[A-Za-z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/;
 const RESERVED = new Set(["workshop", "patch-labs", "patch-labs-github-io"]);
-export const STATUSES = ["building", "finished", "dropped"];
+/** "prototype" stays in the workshop: it only gets a public repo when it has proved itself. */
+export const STATUSES = ["prototype", "building", "finished", "dropped"];
+const PHASES = ["build", "review", "improve", "publish"];
 
 const isLine = (value, max) => typeof value === "string" && value.trim() === value && value.length > 0 && value.length <= max && !/[<>\p{Cc}]/u.test(value);
 const isPair = (value, max) => isLine(value?.en, max) && isLine(value?.fr, max);
@@ -28,7 +31,8 @@ export function projectProblems(project) {
   need(isLine(project.title, 60), "title must be one line, 60 characters at most");
   need(isPair(project.summary, 200), "summary needs en and fr, 200 characters at most");
   need(isLine(project.source?.title, 200) && isLink(project.source?.url), "source needs a title and an https url");
-  need(Number.isInteger(project.day) && project.day >= 1 && project.day <= 7, "day must be 1 to 7");
+  need(groupOf(project.type), `type must be one of ${Object.keys(TYPES).join(", ")}`);
+  need(project.phase === undefined || PHASES.includes(project.phase), "phase is written by save.mjs, don't change it");
   need(isPair(project.step, 120), "step needs en and fr, 120 characters at most");
   need(STATUSES.includes(project.status), `status must be one of ${STATUSES.join(", ")}`);
   if (project.status === "dropped") need(isPair(project.reason, 300), "a dropped project needs a reason in en and fr");

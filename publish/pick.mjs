@@ -24,6 +24,18 @@ export function stageOf(text) {
   }
 }
 
+/** Nothing to do between projects, for a prototype, or while he's still working on it. */
+export function nextStage(project, state) {
+  if (project === undefined) return "skip";
+  const stage = stageOf(project);
+  if (stage === "prototype") return "skip";
+  try {
+    return JSON.parse(state).sessions.at(-1).ended ? stage : "skip";
+  } catch {
+    return stage;
+  }
+}
+
 async function alreadyDone(sha) {
   const response = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/commits/${sha}/status`, { headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } });
   if (!response.ok) throw new Error(`GitHub answers ${response.status}`);
@@ -34,13 +46,14 @@ if (process.argv[1]?.endsWith("pick.mjs")) {
   const sha = latestWork();
   let stage = "skip";
   if (sha && !(await alreadyDone(sha))) {
-    let text = "";
-    try {
-      text = git("show", `${sha}:current/project.json`);
-    } catch {
-      // No project yet: reported as invalid.
-    }
-    stage = stageOf(text);
+    const show = (path) => {
+      try {
+        return git("show", `${sha}:${path}`);
+      } catch {
+        return undefined;
+      }
+    };
+    stage = nextStage(show("current/project.json"), show("state.json"));
   }
   console.log(sha ?? "no work yet", stage);
   appendFileSync(process.env.GITHUB_OUTPUT, `sha=${sha ?? ""}\nstage=${stage}\n`);

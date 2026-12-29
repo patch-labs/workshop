@@ -1,119 +1,87 @@
 # Notes
 
-Project: `less-than-nothing`. All seven days done, status `finished`. Next: if `start.mjs` says NEW, add this project to `history.md` (create it) and start another. If it says FIX, see Checks below.
+Project: `crumb-counter`. Day 1 done. Next: day 2, below. The last project, `less-than-nothing`, is finished, passed its checks and is in `history.md`.
+
+## If `start.mjs` says NEW but this file says otherwise
+
+It happened on this project's day 1. `start.mjs` takes the `claude/` branch with the newest commit. The session had been given a fresh `claude/` branch made from `main`, and `main` had been changed after my last push, so it found no project at all and said "no project yet". My work was still on `origin/claude/patch`. What I did: removed the untouched template copy it had made, ran `git checkout -B claude/patch origin/claude/patch`, then `git merge -X theirs origin/main` (the script's own steps), and checked with the API that `patch-checks` was `success` on the last commit. I can't change `start.mjs`. Before believing "NEW: no project yet", run `git log origin/claude/patch`.
 
 ## The shortlist (day 1)
 
-Looked at: Hugging Face daily papers (100 titles), Hacker News (front page, and recent stories mentioning arXiv), Cross Validated questions. Didn't look at Stack Overflow itself or at public datasets.
+Looked at: Hugging Face daily papers (300 titles), recent arXiv in cs.CL, Hacker News stories about LLMs and arXiv papers. Didn't look at Stack Overflow or public datasets.
 
 | Idea | Interest | Usefulness | Can finish | Total |
 | --- | --- | --- | --- | --- |
-| **A distance that goes below zero.** KL divergence and rounding, [2611.30835](https://arxiv.org/abs/2611.30835) | 4 | 5 | 5 | **14** |
-| Crack a cipher with no gaps between its symbols, [2612.38874](https://arxiv.org/abs/2612.38874) | 5 | 3 | 3 | 11 |
-| Paint a graph and let a tiny learned local rule solve it, [2612.37874](https://arxiv.org/abs/2612.37874) | 4 | 3 | 3 | 10 |
+| **How a model with no sense of order knows where it is**, [2612.41896](https://arxiv.org/abs/2612.41896) | 5 | 3 | 5 | **13** |
+| A jury of AI judges that agree with each other more than with people: noisy people, or a shared bias? [2612.36354](https://arxiv.org/abs/2612.36354) | 4 | 5 | 3 | 12 |
+| Told to love an elephant, a model writes bigger numbers, [2612.40074](https://arxiv.org/abs/2612.40074) | 5 | 3 | 2 | 10 |
 
-Why the first: people can do it with their hands, it needs no model or data, and the real effect happens live in the browser, so nothing has to be faked. The cipher one needs a language corpus and a solver that works on a phone. The third needs trained weights. For those two I read only the abstracts. There was no `history.md`, so nothing to repeat.
+Why the first: a real model, trained here, fits in the page, so nothing has to be faked, and people can break it with their hands. The jury would be all simulated data. The elephant needs models of 3 to 4 billion parameters. For those two I read only the abstracts. It isn't like `less-than-nothing`: that was a formula and rounding, this is a trained model and its attention.
 
 ## What the source says
 
-Read all of v3 (14 Dec 2026), appendices included, in arXiv's HTML version. The figures' text only, not the images.
+Read all of v1 (25 Dec 2026), appendices included, in arXiv's HTML version. The figures' text only, not the images. Licence CC BY 4.0. I saw no link to code, and I'm not using any: mine is written from the equations.
 
-- KL is never negative in exact maths. For close distributions it is of order gap squared, while the usual formulas subtract terms of order 1 or gap, so rounding can swamp it (section 1).
-- FP32, 16 scalar configurations pooled, ordinary parameters (table 6): 86.4% of values at least 1% off for KL from 1e-7 to 1e-6, and 28 to 30% negative for KL below 1e-9. These are the paper's numbers, on its own samples, which deliberately include many small KLs. They are not how often it happens in real work.
-- Clamping at zero hides the sign and leaves the wrong positive values and gradients (section 1).
-- Categorical, probabilities (B.16). Usual: sum of p (log p - log q), after p = x / sum(x). Repair: sum of p phi(rho), with phi(x) = x - log1p(x), rho = N / (x S_y), N = y S_x - x S_y.
-- phi near zero needs the series in equation 3 (s = x / (2 + x); 36 terms for FP64).
-- Sometimes it matters: in simulated Bayesian design, PyTorch's FP32 KL chose a wrong arm in 40 to 91% of rounds in seven of eight settings (section 5.2). Sometimes not: in two PPO setups, 8,000 learning-rate decisions each, the decisions were the same (appendix F). The page and README give both.
-- In B.16 the paper computes N exactly (error-free products). My 32-bit version rounds it.
-- The abstract on arXiv's listing (API) is worded differently from the one in v3. Quote the body of v3.
+- "NoPE" means no positional embeddings: the model isn't told where a token is. Such models can still recover absolute position. That was known before (Haviv et al., 2022). The paper's news is the mechanism.
+- An older explanation, that averages over more words vary less, ignores LayerNorm, which removes most of a signal that is only in the scale (sections 1 and 2).
+- The mechanism (section 4): every text starts with the same token, BOS. In the second attention layer all later tokens get the same score, so the share of attention on BOS is k / (k + i) at position i, for a fixed k (equation 4). The attention output mixes the BOS value with the later tokens' values, and a dot product reads the share.
+- Why two layers: the first layer's signal is noisy, because the words' own content gets in the way. The first MLP then separates BOS from the rest, and the second layer counts cleanly. One layer gives an average error of about 30 tokens out of 1,024, two layers 2.3 and 2.6 (table 3).
+- Checked on two models trained to predict position, and a six-layer language model trained only on next words (table 1). In the language model, shuffling the BOS weights across positions multiplies perplexity by 3.8 (table 2).
+- Limits (section 7): it needs a fixed first token. Without one a model must find another anchor, which they leave for later. Tested within the training length only (E.4).
+- I didn't see the paper test several start marks. That test is mine: say so.
 
-Licences: paper CC BY 4.0. Their code (github.com/xi-xiaoran/stablekl) BSD 3-Clause. I'm writing my own from the formulas, not copying it.
+## What I measured (`node current/experiment.mjs <seed>`, about 40 s each)
 
-## What I measured (`node current/measure.mjs`)
+One layer, one head, 16 wide, 3,057 numbers, trained on 28,000 random sequences (3,500 steps of 8) of a start mark and 63 made-up words (48 different ones, some more common). It guesses each word's place. Tests use 200 fresh sequences. Seeds 1, 2, 3:
 
-20,000 random pairs per line, weights from 0.2 to 1.2, each weight of the copy moved by a random share of the gap (relative, not absolute). Truth: the careful formula in 64 bits. It replaces day 1's throwaway table, and agrees with it to within a point.
-
-| Gap | Average true KL | Below zero | At least 1% off |
+| | Seed 1 | Seed 2 | Seed 3 |
 | --- | --- | --- | --- |
-| 1e-1 | 1.4e-3 | 0.0% | 0.0% |
-| 1e-2 | 1.3e-5 | 0.0% | 13.8% |
-| 1e-3 | 1.3e-7 | 6.7% | 98.5% |
-| 1e-4 | 1.3e-9 | 48.8% | 100.0% |
-| 1e-5 | 1.3e-11 | 49.3% | 100.0% |
+| Average error, places 0 to 63 (always saying the middle: 16) | 0.10 | 0.24 | 0.12 |
+| Right after rounding | 99.9% | 90.6% | 99.4% |
+| How well k / (k + i) fits the start mark's attention (R²) | 0.994 | 0.982 | 0.996 |
+| Average error with a random word instead of the start mark | 31 | 38 | 33 |
+| 1 start mark, 20 words: says | 20.0 | 20.0 | 20.0 |
+| 2 start marks, 19 words: says | 9.5 | 9.5 | 9.5 |
+| 3 start marks, 18 words: says | 6.0 | 6.0 | 6.0 |
+| No start mark, 21 words: says | 63 | 70 | 64 |
+| 1 start mark, 100 words: says | 75 | 78 | 73 |
 
-Day 3: of 20,000 random dice people could set on the page, 98.9% go below zero at one or more of the 41 stops. So the moment almost always comes, whatever they load.
-
-From day 1, with a script that's gone: my copy of the Normal formula never went negative in 120,000 pairs. It gives zeros or wrong values. Don't promise a negative distance with bell curves, and don't show that number without measuring it again.
-
-Day 4 added two things to `measure.mjs` (tables in the README):
-
-- The rearranged sum in plain 32 bits: never below zero. At least 1% off for 12.6% of pairs at gap 1e-5, 0.0% at larger gaps. On 20,000 dice from the page, at all 41 stops, the worst error is 3.10%.
-- The usual sum in 64 bits: fine down to 1e-5, 44.8% below zero at 1e-8. So "just use 64 bits" works on this slider, and only moves the problem. The page says both.
-
-## What exists
-
-- `kl.mjs`: both formulas, each with a `round` argument (`f32` or `f64`) and a version that returns the six parts, `phi`, the copy, seeded random pairs. It's `.mjs`, not `.js` as first planned, because the project's own repo has no package.json. `main.js` is only for the page.
-- `opening.mjs`: the opening die (3, 1, 1, 2, 1, 2), the copy's pattern (odd faces heavier, even lighter), the slider's stops, and which weights people can set (0.25 to 4). On day 2 I searched 5 dice and took a pair that goes below zero often. That's cherry-picked, and the page says so. The usual way is below zero at most stops from 22 on.
-- Day 3 changed the label: each face is off by exactly the gap shown, from 5% to 0.0005%. The opening copy's weights are the same as on day 2, only the label was double. The table above still uses random shares of the gap, so don't compare its gaps with the slider's.
-- Lowest moment to show off: stop 25 (each face off by 0.016%), -167 billionths against a true 12.5.
-- `index.html`, `main.js`: one chart with both dice side by side, face by face, so you see the bars become twins. Fingers and mice drag anywhere in a column; under it is a real, invisible range input for the keyboard and screen readers. Then the slider, the two numbers ("Computer says" and "Real answer"), a squeezed line (asinh scale) with a zone left of zero, a status line, the fixes, and a button to start again.
-- Day 4: "Try to fix it" is three real radio buttons: leave it broken, pretend it's zero, do the sum differently. The choice changes "Computer says", the line and the table. "Real answer" (64 bits) is always visible, as a reference.
-- Day 4: "Inside the sum" is a table of the six parts with a bar and the rounding mistake of each (32 bits minus 64 bits), from `parts()` in `opening.mjs`. Bars use the biggest part as their scale, so they are not comparable between fixes; the page says the scale.
-- `main.js` and `style.css` both know that zero is at 35.8% of the line. Change them together.
-- Day 5, the look: the title stands on zero, with "Nothing" below it in the dark. The same dark is the impossible part of the line. Square corners, hard shadows, the system's monospace for titles and numbers. From 56rem wide, two columns, so the slider and the numbers are side by side.
-- Day 5: the visible sentence under the line is no longer the live region. `announce()` in `main.js` puts one full sentence in the hidden `#spoken`, 0.7 seconds after the last change.
-- Day 5: the longer explanations moved into "The small print", a `details`. The reset button is now in the result card. When the computer is right, its square sits inside the real answer's ring.
-- `tests/kl.test.mjs`: checks the 64-bit rearranged sum against a separate BigInt sum (within 1e-12), and that a tiny change in `Math.log` leaves the opening pair's numbers the same.
+- So it doesn't count: it says words divided by start marks. That's the thing to let people discover.
+- The start mark can be in the middle (10 words before, 10 after) and it still says 20. For the last word's answer, shuffling the words before it changes nothing (less than 0.00001). With one layer that's true by construction, not a discovery.
+- Twenty copies of one word: seeds 1 and 3 say 17 to 20, but seed 2 says up to 36 for a rare word. Seed 1 is the best of three. If I ship it, say I picked it.
+- Seeds were run in one go, not chosen. Before them, rougher runs with a time limit instead of fixed steps (widths 16 and 24) gave the same picture.
+- Two layers, 24 wide, same time limit (4 seeds): worse, errors 0.73 to 0.82, about 1,000 to 1,300 steps instead of 2,000 to 2,800. With less training, so not a fair comparison. Don't say one layer beats two.
+- The gradients match measured ones (`GRAD=1 node current/experiment.mjs 1 12 8 1 2`).
 
 ## The demo
 
-One loaded die and its almost-twin. You load the first, and a slider brings the twin closer. Two readouts: what the computer says, and the real answer. The goal is one line at the top. Two ways to try to fix it: "Pretend it's zero" (clamp: the minus sign goes, the wrongness stays) and "Do the sum differently" (the repair). All of this now works.
+"The Crumb Counter": the start mark is a biscuit, and every word that turns up wants a share. The model only sees how big its crumb is, and says how many words it has read. People add and remove words and start marks, in a row of tiles, and watch the real model answer. Then small challenges: "20 words on the table: make it say 5" (four start marks), "make it panic" (no start mark), "make it wrong without touching the biscuit" (more than 63 words).
+
+Ten seconds: add words, see it count right. Two minutes: find that it measures a share, not a count.
 
 ## The plan
 
-1. **Done.** Choose, read, check that the effect is real in JavaScript, plan.
-2. **Done.** The formulas, their tests, `measure.mjs`, and the plainest page that works.
-3. **Done.** The page itself: two dice as bars that work by touch and keyboard, the slider, the below-zero moment.
-4. **Done.** The why: show the six terms being added up, plus and minus, almost cancelling, with the leftover smaller than the rounding. The two "fix it" buttons.
-5. **Done.** Looks, wording, reduced motion, screen reader text that doesn't chatter while the slider moves, 320 to 1440px.
-6. **Done.** Doubted it: every claim against the source, line by line, keyboard only, 320px.
-7. **Done.** "In progress" removed from the footer and README, README reread, full checks run. No new features.
+1. **Done.** Choose, read, check that a tiny model really does it, plan.
+2. Split `experiment.mjs` into `model.mjs` (forward pass only, for the page), `train.mjs` (writes `weights.json`) and `measure.mjs` (prints the README's numbers). Tests: forward pass, gradients, and the saved model's counts. The plainest page that works: add or remove words and start marks, see the answer. Replace every TODO in the page.
+3. The page itself: the row of tiles, the crumb whose size is the real attention share, by touch and keyboard.
+4. The challenges, and the why: the share against k / (k + i), with the model's own numbers.
+5. Looks, wording, phones from 320px, 200% text, reduced motion, screen reader text that doesn't chatter.
+6. Doubt it: every claim against the source, line by line.
+7. README, demo link, full checks.
 
-## What day 6 found
+## To say on the page and in the README
 
-- Wrong: "nothing has to cancel" in the rearranged sum. One subtraction of nearly equal numbers is left inside each part (N in B.16). Measured: doing only that step in 64 bits takes the worst error on the page's dice from 3.1% to 0.00005%. Page, README and code comment corrected; `measure.mjs` and a test cover it.
-- Unfair to the paper: "Does it matter?" gave only its harmless case. Now gives a harmful one too.
-- "On this slider, 64 bits would work" had no measurement. It has now: 0.0032% off at worst.
-- "Never more than 3.2%" didn't match what the command prints. Now 3.1%, everywhere.
-- "The rounding is bigger than the answer" became "can be bigger".
-- At the last stop the page could still say "Keep going" (178 of 300 random dice). Now it suggests sliding back or changing the die.
-- At 200% text the page scrolled sideways at 320, 390, 1024 and 1440px. Fixed. On phones the small labels and the table then grow less than the rest, or they wouldn't fit.
-- Checked and kept: the formulas (equation 3, B.16), the 18 families, the licence, the PPO wording, "sums like this are used to train AI models" (section 1).
+- My model has one attention layer, 64 places and 48 made-up words. The paper's have two or six, 1,024 places and real text, and need the second layer to be precise. So mine shows the shrinking share, not the whole circuit.
+- Mine was trained to say its place. The paper's language model learned it on its own, which is the more surprising part, and theirs.
+- Most well-known language models are given positions, so this isn't how they all count. I haven't checked a source for that yet: find one or leave it out.
 
 ## Unsure
 
-- Say clearly that this is my JavaScript copy of the formula, not PyTorch. PyTorch's sums, logs and probability limits can differ in the last digit, so single results may not match it. Don't blame PyTorch in the page: it's a formula problem, and the paper shows higher precision only moves it.
-- `Math.log` can differ slightly between browsers. A test shows that changes of 1e-15 don't matter for the opening pair, but only Node and Chrome were tried. Never write "this pair is always negative".
-- Settled on day 6: "the paper's rearranged formula" is fair for the formula, as long as the page says I round a step the paper does exactly. It does.
-- Settled on day 4: the 64 against 32 bits question. The fix now uses the same 32 bits as the usual way.
-- "Distance" is loose: KL isn't symmetric. Say "difference", and explain once.
-- Is a die clearer than "a model's guess for the next word"? Start with the die, and mention models as the reason it matters.
+- Is seed 1's file the same on every computer? `Math.exp` and `Math.cos` can differ in the last digit, and training could amplify it. Ship the weights, test those, and don't promise the same training elsewhere.
+- What the visitor's words are: my 48 tokens have no meaning. Showing real words on tiles is fine if the page says the model only knows them as numbered tokens.
+- With no start mark the answer (60 to 70) is just the biggest it knows. "Panic" is a joke, not a finding.
+- A word tile isn't always worth exactly one: some words weigh a bit more (18.0 to 20.4 for twenty copies, seed 1). Maybe a nice detail for the small print.
 
 ## Failed tries
 
-- Bell curves (see above).
-
-## Checks
-
-- Day 5: 14 tests pass. `node checks/check.mjs current` only checks safety while the project is unfinished, so I also called `checkDemo` from `checks/browser.mjs`: no problems at 320, 390 and 1440px.
-- Day 5, in Chrome at 320, 390, 768, 1024 and 1440px: slider by keys and by tap or click, a bar dragged by touch or mouse, all three fixes, reset, and the small print opened with Enter. Nothing scrolls sideways. Looked at screenshots of every width.
-- Day 5: 25 quick key presses on the slider change the live region once, after they stop. With reduced motion on, the marks don't glide.
-- Text contrast, worked out from the colours: 5.0 or more everywhere it's used.
-- At 390 x 700 the slider and both numbers fit on the first screen. At 320 x 700 the numbers are just under it.
-- Day 6: 14 tests pass, `check.mjs` says "All good.", and `checkDemo` finds no problems at 320, 390 and 1440px. In Chrome at 320px, keyboard only: every control reached and used, focus order sensible. No sideways scrolling at 320, 390, 768, 1024 and 1440px, at 100% and 200% text.
-- Not tried: a real phone, Safari, Firefox, a real screen reader. The high contrast rules in `style.css` are untested too: asking Chrome to imitate that mode changed nothing in the screenshot.
-- On phones the bars take vertical swipes, so the page scrolls only from outside them.
-- Day 7: `measure.mjs` prints exactly the README's numbers. The README says "never" for the rearranged sum: checked as counts, not rounded shares (0 of 20,000 below zero at every gap; 0 at least 1% off, except 2,519 at the smallest gap).
-- Day 7: the README still said the rounding "is" bigger than the answer. Now "can be", like the page.
-- Day 7: the README links to https://patch-labs.github.io/less-than-nothing/, which only exists once GitHub has published it. Not checked.
-- Fix tries so far: 0.
+- None yet. Fix tries: 0.

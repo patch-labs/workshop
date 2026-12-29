@@ -1,18 +1,18 @@
 {
-  "slug": "less-than-nothing",
-  "title": "Less Than Nothing",
+  "slug": "crumb-counter",
+  "title": "The Crumb Counter",
   "summary": {
-    "en": "Load two dice until they're almost twins, then watch a computer measure the difference between them as less than zero.",
-    "fr": "Pipez deux dés jusqu'à ce qu'ils soient presque jumeaux, et regardez un ordinateur trouver entre eux un écart inférieur à zéro."
+    "en": "A tiny AI with no sense of order still knows how many words it has read. Find out how, then ruin it with one extra start mark.",
+    "fr": "Une minuscule IA sans aucun sens de l'ordre sait pourtant combien de mots elle a lus. Trouvez son truc, puis sabotez-le."
   },
   "source": {
-    "title": "The KL Divergence Is Never Negative, Except in PyTorch",
-    "url": "https://arxiv.org/abs/2611.30835"
+    "title": "Position Without Positional Embeddings: A Directional Mechanism in NoPE Transformers",
+    "url": "https://arxiv.org/abs/2612.41896"
   },
-  "day": 7,
+  "day": 1,
   "step": {
-    "en": "Measured everything one last time, finished the README, and declared nothing finished. Less than nothing, even.",
-    "fr": "J'ai tout remesuré une dernière fois, terminé le README, et rendu ma copie : moins que rien, comme promis."
+    "en": "Read the paper, taught a tiny model to count, then tricked it into halving its answer. We're keeping this one.",
+    "fr": "J'ai lu l'article, appris à compter à un mini-modèle, puis réussi à lui faire dire la moitié. Adopté."
   },
-  "status": "finished"
+  "status": "building"
 }

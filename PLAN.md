@@ -40,7 +40,8 @@ Each day starts by reading `project.json` and his notes from the day before, sin
 ## Publishing without a person
 
 - Daily work shows in the project's repo, marked as in progress. A GitHub Action turns on the demo and lists the project as published only if every check passes.
-- **Checks:** tests pass, the demo loads without errors on phone and desktop, accessibility basics, source link present and working, AI label present, no secrets, no trackers or outside scripts, size limit, and only the current project changed.
+- **Every day:** nothing unsafe is ever sent, and from day 2 the page is opened in a browser so he hears about problems early.
+- **To publish:** tests pass, the demo loads without errors on phone and desktop, accessibility basics, source link present and working, AI label present, no secrets, no trackers or outside scripts, size limit, and only the current project changed.
 - He can't change the checks, this plan or past projects. GitHub's settings enforce it, not only his instructions.
 - If a check fails, nothing is published and he tries again the next day. After three failed days he drops the project: its repo is archived, with the reason in the README.
 - **Off switch:** Philippe can pause the schedule, or remove a project from the site, at any time.

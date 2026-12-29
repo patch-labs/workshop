@@ -1,5 +1,6 @@
 // A good project gets published, a bad one is refused. Nothing here talks to GitHub.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -70,6 +71,13 @@ test("refuses a bad project.json", async () => {
   for (const changes of bad) assert.notDeepEqual(await check(await project(json(changes)), offline), [], JSON.stringify(changes));
   assert.equal(stageOf("{"), "invalid");
   assert.equal(stageOf(JSON.stringify(good)), "finished");
+});
+
+test("opens the page from day 2, so problems show early", async () => {
+  const demo = async () => ["the page is broken"];
+  const on = async (changes) => check(await project(json(changes)), { ...offline, demo });
+  assert.deepEqual(await on({ day: 1, status: "building" }), []);
+  assert.deepEqual(await on({ day: 2, status: "building" }), ["the page is broken"]);
 });
 
 test("refuses an unfinished project", async () => {
@@ -149,9 +157,43 @@ test("archives a dropped project, with its reason", async () => {
   assert.equal(hub.repos["count-things"].archived, true);
 });
 
+test("keeps every day in the history, and brings in changes to the workshop", async () => {
+  const base = join(root, "git");
+  await mkdir(base);
+  const git = (cwd, ...args) => execFileSync("git", ["-C", cwd, "-c", "user.name=T", "-c", "user.email=t@example.com", ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  const [origin, shop, patch] = ["origin.git", "shop", "patch"].map((name) => join(base, name));
+  git(base, "init", "-q", "--bare", "-b", "main", origin);
+  git(base, "clone", "-q", origin, shop);
+  for (const name of ["start.mjs", "publish", "checks", "template"]) await cp(name, join(shop, name), { recursive: true });
+  git(shop, "add", "-A");
+  git(shop, "commit", "-qm", "workshop");
+  git(shop, "push", "-q", "origin", "HEAD:main");
+  git(base, "clone", "-q", origin, patch);
+  const start = () => execFileSync("node", ["start.mjs"], { cwd: patch, encoding: "utf8" });
+
+  assert.match(start(), /^NEW/);
+  for (const day of [1, 2]) {
+    if (day > 1) assert.match(start(), /^CONTINUE: do day 2/);
+    await writeFile(join(patch, "current/project.json"), JSON.stringify({ ...good, day, status: "building" }));
+    git(patch, "add", "-A");
+    git(patch, "commit", "-qm", `Day ${day}`);
+    git(patch, "push", "-q", "origin", "HEAD:claude/patch");
+    await writeFile(join(shop, "new.md"), `Change ${day}`);
+    git(shop, "add", "-A");
+    git(shop, "commit", "-qm", `change ${day}`);
+    git(shop, "push", "-q", "origin", "HEAD:main");
+  }
+  start();
+  assert.equal(await readFile(join(patch, "new.md"), "utf8"), "Change 2");
+  const log = git(patch, "log", "--format=%s");
+  assert.ok(log.includes("Day 1") && log.includes("Day 2"), log);
+  assert.match(await readFile(join(patch, ".git/config"), "utf8"), /patch-labs@users\.noreply/);
+});
+
 test("tells Patch what today is for", () => {
   assert.match(today(undefined, undefined), /^NEW/);
-  assert.match(today({ ...good, day: 3, status: "building" }, { state: "success" }), /^CONTINUE: do day 4/);
+  assert.match(today({ ...good, day: 3, status: "building" }, { state: "success", description: "All good" }), /^CONTINUE: do day 4/);
+  assert.match(today({ ...good, day: 3, status: "building" }, { state: "success", description: "Saved, but: no h1" }), /do day 4.*no h1/);
   assert.match(today(good, { state: "failure", description: "his tests fail" }), /^FIX/);
   assert.match(today(good, undefined), /^WAIT/);
   assert.match(today(good, { state: "success" }), /^NEW/);

@@ -56,7 +56,7 @@ export async function pushFiles(folder, project, sha, token) {
   }
 }
 
-/** Returns the problem, or an empty string. `passed` says whether the full checks and his tests did. */
+/** Returns the problem, or an empty string. `passed` says whether the full checks and his tests did. Only a finished project needs them. */
 export async function publish({ folder, sha, passed, reason, api, push }) {
   const { project, problems } = await checkSafe(folder);
   if (problems.length > 0) return problems[0];
@@ -111,7 +111,9 @@ if (process.argv[1]?.endsWith("publish.mjs")) {
     push: (folder, project, sha) => pushFiles(folder, project, sha, PATCH_TOKEN),
   });
   // Patch reads this the next day.
-  const status = { state: problem ? "failure" : "success", context: CONTEXT, description: (problem || "All good").slice(0, 140) };
+  // A page with problems is still saved while he's building it, but he's told.
+  const good = CHECKS === "success" ? "All good" : `Saved, but: ${PROBLEM || "the checks failed"}`;
+  const status = { state: problem ? "failure" : "success", context: CONTEXT, description: (problem || good).slice(0, 140) };
   must(await github(GITHUB_TOKEN)("POST", `/repos/${GITHUB_REPOSITORY}/statuses/${SHA}`, status), "status");
   console.log(status.description);
 }

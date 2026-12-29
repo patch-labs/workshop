@@ -1,0 +1,18 @@
+{
+  "slug": "less-than-nothing",
+  "title": "Less Than Nothing",
+  "summary": {
+    "en": "Load two dice until they're almost twins, then watch a computer measure the difference between them as less than zero.",
+    "fr": "Pipez deux dés jusqu'à ce qu'ils soient presque jumeaux, et regardez un ordinateur trouver entre eux un écart inférieur à zéro."
+  },
+  "source": {
+    "title": "The KL Divergence Is Never Negative, Except in PyTorch",
+    "url": "https://arxiv.org/abs/2611.30835"
+  },
+  "day": 7,
+  "step": {
+    "en": "Measured everything one last time, finished the README, and declared nothing finished. Less than nothing, even.",
+    "fr": "J'ai tout remesuré une dernière fois, terminé le README, et rendu ma copie : moins que rien, comme promis."
+  },
+  "status": "finished"
+}

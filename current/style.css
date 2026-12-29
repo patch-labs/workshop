@@ -1,0 +1,610 @@
+:root {
+  --ink: #211c38;
+  --soft: #5a5570;
+  --paper: #ece7fa;
+  --card: #fff;
+  --edge: #cfc6ea;
+  --purple: #534ab7;
+  --twin: #b84f08;
+  --bad: #b3261e;
+  --under: #2b2354;
+  --blocky: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+  color: var(--ink);
+  background: var(--paper);
+  color-scheme: light;
+  font: 1.0625rem/1.5 system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+}
+
+main,
+footer p {
+  display: grid;
+  gap: 0.875rem;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0.75rem min(1rem, 5.4vw) 2rem;
+}
+
+/* The title sits on zero, and its last word is below it. */
+header {
+  overflow: hidden;
+  padding-top: 0.75rem;
+  background: var(--card);
+}
+
+h1 {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+  font: 800 clamp(2rem, 11vw, 4.25rem) / 1.15 var(--blocky);
+  letter-spacing: -0.05em;
+}
+
+h1 span {
+  display: block;
+}
+
+h1 .under {
+  margin-inline: calc(50% - 50vw);
+  padding: 0 calc(50vw - 50%) 0.1em;
+  background: var(--under);
+  color: #fff;
+}
+
+h2 {
+  margin: 0;
+  font: 700 clamp(0.84rem, 4.45vw, 1.0625rem) / 1.4 var(--blocky);
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+.goal {
+  max-width: 44rem;
+}
+
+#demo {
+  display: contents;
+}
+
+/* Lets a long number shrink its column instead of the page. */
+main > *,
+#demo > * {
+  min-width: 0;
+}
+
+a {
+  color: var(--purple);
+}
+
+button {
+  display: block;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--purple);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+
+.dice,
+.result,
+.why {
+  padding: min(0.75rem, 4vw);
+  border: 3px solid var(--ink);
+  background: var(--card);
+  box-shadow: 5px 5px 0 var(--edge);
+}
+
+.dice-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.key span::before {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.375rem;
+  border: 2px solid var(--purple);
+  background: var(--purple);
+  content: "";
+}
+
+.key .twin::before {
+  border-color: var(--twin);
+  background: none;
+}
+
+.faces {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-top: 0.5rem;
+}
+
+.face {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+
+.face svg {
+  width: 1.75rem;
+  max-width: 94%;
+  border: 2px solid var(--ink);
+}
+
+/* The second size only counts when someone makes their text bigger on a phone. */
+.odds {
+  font-size: min(0.875rem, 4.7vw);
+  font-variant-numeric: tabular-nums;
+}
+
+.well {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 5.75rem;
+  border-bottom: 2px solid var(--ink);
+  cursor: ns-resize;
+  touch-action: pan-x pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.well input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.well:has(input:focus-visible) {
+  outline: 3px solid var(--purple);
+}
+
+.bar {
+  width: 32%;
+  max-width: 1.75rem;
+  border: 2px solid var(--purple);
+  border-bottom: 0;
+  background: var(--purple);
+}
+
+.bar.twin {
+  border-color: var(--twin);
+  background: none;
+}
+
+.note {
+  margin: 0.5rem 0 0;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.gap {
+  margin-top: 0.875rem;
+}
+
+.gap label,
+.gap input {
+  display: block;
+  width: 100%;
+}
+
+.gap strong {
+  font-family: var(--blocky);
+}
+
+/* Drawn by hand, with a block to grab. */
+.gap input {
+  height: 2.75rem;
+  margin: 0;
+  outline-offset: 0;
+  background: linear-gradient(var(--ink), var(--ink)) center / 100% 4px no-repeat;
+  appearance: none;
+  cursor: grab;
+}
+
+.gap input::-webkit-slider-runnable-track {
+  background: none;
+}
+
+.gap input::-webkit-slider-thumb {
+  width: 1.75rem;
+  height: 2rem;
+  border: 3px solid var(--ink);
+  background: var(--twin);
+  box-shadow: inset 0 0 0 3px var(--card);
+  appearance: none;
+}
+
+.gap input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.75rem;
+  height: 2rem;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--twin);
+  box-shadow: inset 0 0 0 3px var(--card);
+}
+
+.ends,
+.line-words {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+/* Two columns, or one when the text is made much bigger. */
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+dt {
+  font-size: clamp(0.8125rem, 4.3vw, 1.0625rem);
+}
+
+dt::before {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.375rem;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  content: "";
+}
+
+.careful dt::before {
+  border-radius: 50%;
+  background: none;
+}
+
+dd {
+  margin: 0;
+  font: 800 clamp(1.375rem, 7.5vw, 2.5rem) / 1.2 var(--blocky);
+  letter-spacing: -0.05em;
+}
+
+.line {
+  position: relative;
+  height: 2rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+/* Everything left of zero. main.js puts zero at 35.8%. */
+.impossible {
+  position: absolute;
+  inset: 0 64.2% 0 0;
+  border-right: 2px solid var(--ink);
+  background: var(--under);
+}
+
+.mark {
+  position: absolute;
+  bottom: 0.3rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: -0.625rem;
+  border: 3px solid var(--ink);
+  transition: left 120ms;
+}
+
+/* Small enough to sit inside the ring when it's right. */
+.mark.usual {
+  bottom: 0.55rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  box-shadow: 0 0 0 1px var(--card);
+  margin-left: -0.375rem;
+  background: var(--ink);
+}
+
+.mark.careful {
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.line-words {
+  position: relative;
+  font-size: min(0.875rem, 4.7vw);
+}
+
+.line-words span:nth-child(2) {
+  position: absolute;
+  left: 35.8%;
+  transform: translateX(-50%);
+}
+
+.verdict {
+  min-height: 3.1em;
+  margin: 0.5rem 0 0;
+  font-weight: 600;
+}
+
+.below {
+  border-color: var(--bad);
+}
+
+.below .usual dd,
+.below .verdict {
+  color: var(--bad);
+}
+
+.below .usual dt::before {
+  border-color: var(--bad);
+  background: var(--bad);
+}
+
+/* Light, because it's now in the dark part of the line. */
+.below .mark.usual {
+  border-color: #ff9d8a;
+  background: #ff9d8a;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 0.375rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+fieldset label {
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  min-width: min-content;
+}
+
+fieldset input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+fieldset span {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0.25rem;
+  border: 2px solid var(--purple);
+  background: var(--card);
+  color: var(--purple);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+fieldset input:checked + span {
+  background: var(--purple);
+  color: var(--card);
+}
+
+fieldset input:focus-visible + span {
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+
+.why p {
+  margin: 0.5rem 0;
+}
+
+.why .sum {
+  font-weight: 600;
+}
+
+/* Kept at the left, or bigger text makes the page scroll sideways. */
+.unseen {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: min(0.9375rem, 5vw);
+  font-variant-numeric: tabular-nums;
+}
+
+thead th {
+  color: var(--soft);
+  font-size: min(0.875rem, 4.7vw);
+  font-weight: 400;
+  line-height: 1.2;
+  vertical-align: bottom;
+}
+
+th,
+td {
+  padding: 0.25rem 0 0.25rem min(0.5rem, 2.5vw);
+  text-align: right;
+}
+
+th:first-child {
+  width: min(3rem, 15vw);
+  padding-left: 0;
+  text-align: left;
+}
+
+th:last-child,
+td:last-child {
+  width: 34%;
+}
+
+tbody svg {
+  display: block;
+  width: 1.5rem;
+  border: 2px solid var(--ink);
+}
+
+tfoot :is(th, td) {
+  border-top: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+/* The middle is zero: bars to the left take away, bars to the right add. */
+.part {
+  position: relative;
+  height: 0.5rem;
+  background: linear-gradient(var(--ink), var(--ink)) center / 2px 100% no-repeat var(--paper);
+}
+
+.part i {
+  position: absolute;
+  inset-block: 0;
+  background: var(--ink);
+}
+
+.about {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+summary {
+  padding: 0.625rem 0;
+  color: var(--purple);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+details p {
+  margin: 0.5rem 0 0.75rem;
+  font-size: 0.9375rem;
+}
+
+footer {
+  background: var(--under);
+  color: #fff;
+  font-size: 0.9375rem;
+}
+
+footer p {
+  display: block;
+  padding-block: 1.25rem;
+}
+
+footer a {
+  color: inherit;
+}
+
+footer :focus-visible {
+  outline-color: #fff;
+}
+
+@media (min-width: 56rem) {
+  main {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    padding-block: 1.25rem 3rem;
+  }
+
+  .goal,
+  noscript {
+    grid-column: 1 / -1;
+  }
+
+  .why {
+    align-self: start;
+  }
+
+  .goal {
+    font-size: 1.1875rem;
+  }
+
+  .dice,
+  .result,
+  .why {
+    padding: 1.125rem;
+  }
+
+  dl {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.7rem), 1fr));
+  }
+
+  .well {
+    height: 11rem;
+  }
+}
+
+/* High contrast modes drop background colours, and these are all background. */
+@media (forced-colors: active) {
+  .bar,
+  .line,
+  .part,
+  .key span::before,
+  dt::before,
+  .gap input,
+  fieldset span {
+    forced-color-adjust: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

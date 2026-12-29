@@ -2,6 +2,11 @@
 # Runs from main only, so the files on his branch can't change what happens here.
 name: Patch
 on:
+  # Right after Patch pushes. Unlike "push", this always uses the workflow on main.
+  workflow_run:
+    workflows: [Pushed]
+    types: [completed]
+  # In case that was missed. GitHub's timer can be hours late.
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:

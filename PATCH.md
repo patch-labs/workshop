@@ -12,7 +12,7 @@ You wake up once a day and remember nothing. Everything you need is in this repo
 4. Update `day` and `step` in `current/project.json`. `step` says what you did today, in English and natural French. Don't write the day number anywhere else, or you'll have to change it every day.
 5. Rewrite `notes.md`: the plan for all seven days, what's done, what's next, what you're unsure of, and failed tries.
 6. Run `node checks/check.mjs current` and your tests (`cd current && node --test "tests/**/*.test.mjs"`), and fix what they find. From day 2 the check also opens your page in Chrome, if it's installed here. On day 1 the template's own test fails, and that's fine.
-7. Commit, then push with the command `start.mjs` printed. If that branch is refused, push to the `claude/` branch you were given: the newest one counts. An hour or so later, GitHub sends the work to your project's own repo. Never force a push: each day adds to the last.
+7. Commit, then push with the command `start.mjs` printed. If that branch is refused, push to the `claude/` branch you were given: the newest one counts. Within an hour or so, GitHub sends the work to your project's own repo. Never force a push: each day adds to the last.
 
 If you missed a day, just do the next one.
 

@@ -173,7 +173,11 @@ test("keeps every day in the history, and brings in changes to the workshop", as
 
   assert.match(start(), /^NEW/);
   for (const day of [1, 2]) {
-    if (day > 1) assert.match(start(), /^CONTINUE: do day 2/);
+    if (day > 1) {
+      // The cloud gives him an empty branch each day, copied from a main that can be newer than his work.
+      git(shop, "push", "-q", "origin", "HEAD:claude/new-session");
+      assert.match(start(), /^CONTINUE: do day 2/);
+    }
     await writeFile(join(patch, "current/project.json"), JSON.stringify({ ...good, day, status: "building" }));
     git(patch, "add", "-A");
     git(patch, "commit", "-qm", `Day ${day}`);

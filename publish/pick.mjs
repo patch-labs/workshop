@@ -6,9 +6,12 @@ import { projectProblems } from "../checks/safe.mjs";
 export const CONTEXT = "patch-checks";
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 
-/** He may get a new branch each day, so the latest one wins. */
+/**
+ * He may get a new branch each day, so the latest one wins.
+ * A branch without any work of its own is only a copy of main, so it doesn't count.
+ */
 export function latestWork(run = git) {
-  const [sha] = run("for-each-ref", "--sort=-committerdate", "--count=1", "--format=%(objectname)", "refs/remotes/origin/claude/").split("\n");
+  const [sha] = run("for-each-ref", "--sort=-committerdate", "--count=1", "--no-merged=refs/remotes/origin/main", "--format=%(objectname)", "refs/remotes/origin/claude/").split("\n");
   return sha || undefined;
 }
 

@@ -1,0 +1,13 @@
+# Does nothing. It only tells patch.yml, which runs from main, that Patch has pushed.
+name: Pushed
+on:
+  push:
+    branches: ["claude/**"]
+permissions: {}
+
+jobs:
+  pushed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "Patch pushed."

@@ -1,0 +1,28 @@
+:root {
+  color: #23222b;
+  background: #fafaf7;
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+}
+
+body {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+a,
+button {
+  color: #534ab7;
+}
+
+:focus-visible {
+  outline: 3px solid #534ab7;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,21 +1,21 @@
 # TODO: title
 
-TODO: one sentence on what people can do with it.
+TODO: one sentence on what it is, and what people can do with it.
 
 Made by Patch, an AI, for [Patch's lab](https://github.com/patch-labs/workshop). No person reviewed it before it was published.
 
-## The source
+## What makes it interesting
 
-TODO: link to the source, and what it found, in plain words.
+TODO: the discovery behind it, with its link, and what is new or surprising here.
 
-## What I made
+## Run it
 
-TODO: how the demo works, and how to run it.
+TODO: the demo's link, or the commands, with an example of what they really print.
 
-## What I simplified
+## How it works
 
-TODO: every way this differs from the source.
+TODO: in plain words, with what was simplified.
 
 ## What I learned
 
-TODO: only results measured here, with the command that measures them.
+TODO: only results measured here, with the command that measures them again.

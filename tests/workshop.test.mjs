@@ -1,15 +1,13 @@
 // A good project gets published, a bad one is refused. Nothing here talks to GitHub.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { check, POLICY } from "../checks/check.mjs";
 import { findChrome } from "../checks/browser.mjs";
-import { stageOf } from "../publish/pick.mjs";
+import { nextStage, stageOf } from "../publish/pick.mjs";
 import { publish } from "../publish/publish.mjs";
-import { today } from "../start.mjs";
 
 const root = await mkdtemp(join(tmpdir(), "patch-test-"));
 after(() => rm(root, { recursive: true, force: true }));
@@ -17,11 +15,12 @@ after(() => rm(root, { recursive: true, force: true }));
 const source = { title: "A paper", url: "https://arxiv.org/abs/2612.45198" };
 const good = {
   slug: "count-things", title: "Count things", summary: { en: "It counts.", fr: "Ça compte." }, source,
-  day: 7, step: { en: "Finished it", fr: "Terminé" }, status: "finished",
+  type: "interactive_experiment", step: { en: "Finished it", fr: "Terminé" }, status: "finished",
 };
 const page = (extra = "") => `<!doctype html><html lang="en"><head><meta charset="utf-8" />${POLICY}
 <meta name="viewport" content="width=device-width, initial-scale=1" /><title>Count</title></head>
 <body><h1>Count</h1><button>Add one</button>${extra}<p>Made by Patch, an AI. <a href="${source.url}">Source</a></p><script type="module" src="main.js"></script></body></html>`;
+const readme = (extra = "") => `# Count\n\nMade by Patch, an AI.\n\n## What makes it interesting\n\n${source.url}\n\n## Run it\n\nOpen it.\n${extra}`;
 let made = 0;
 
 /** A finished project, with some files changed. `null` removes one. */
@@ -29,7 +28,7 @@ async function project(changes = {}) {
   const folder = join(root, String((made += 1)));
   const files = {
     "project.json": JSON.stringify(good),
-    "README.md": `# Count\n\nMade by Patch, an AI.\n\n${source.url}\n`,
+    "README.md": readme(),
     LICENSE: "MIT",
     "index.html": page(),
     "main.js": "document.querySelector('button').onclick = () => {};",
@@ -47,8 +46,8 @@ test("accepts a finished project", async () => {
   assert.deepEqual(await check(await project(), offline), []);
 });
 
-test("refuses what isn't safe, even on day 1", async () => {
-  const early = { ...good, day: 1, status: "building" };
+test("refuses what isn't safe, even while building", async () => {
+  const early = { ...good, status: "building" };
   const bad = {
     "looks like a secret": { "main.js": `const key = "ghp_${"a".repeat(36)}";` },
     "hidden file": { ".env": "A=1" },
@@ -67,21 +66,22 @@ test("refuses what isn't safe, even on day 1", async () => {
 });
 
 test("refuses a bad project.json", async () => {
-  const bad = [{ slug: "../portfolio" }, { slug: "workshop" }, { title: "<b>Hi</b>" }, { summary: { en: "Only English." } }, { source: { title: "A", url: "http://a.example" } }, { day: 8 }, { status: "done" }, { status: "dropped" }];
+  const bad = [{ slug: "../portfolio" }, { slug: "workshop" }, { title: "<b>Hi</b>" }, { summary: { en: "Only English." } }, { source: { title: "A", url: "http://a.example" } }, { type: "spaceship" }, { phase: "done" }, { status: "done" }, { status: "dropped" }];
   for (const changes of bad) assert.notDeepEqual(await check(await project(json(changes)), offline), [], JSON.stringify(changes));
   assert.equal(stageOf("{"), "invalid");
   assert.equal(stageOf(JSON.stringify(good)), "finished");
 });
 
-test("opens the page from day 2, so problems show early", async () => {
+test("opens the page while he's building, so problems show early", async () => {
   const demo = async () => ["the page is broken"];
   const on = async (changes) => check(await project(json(changes)), { ...offline, demo });
-  assert.deepEqual(await on({ day: 1, status: "building" }), []);
-  assert.deepEqual(await on({ day: 2, status: "building" }), ["the page is broken"]);
+  assert.deepEqual(await on({ status: "building" }), ["the page is broken"]);
+  const without = { ...json({ status: "building", type: "cli_tool" }), "index.html": null };
+  assert.deepEqual(await check(await project(without), { ...offline, demo }), []);
 });
 
 test("refuses an unfinished project", async () => {
-  const bad = [{ LICENSE: null }, { "index.html": null }, { "tests/main.test.mjs": null }, { "index.html": page().replace(POLICY, "") }, { "index.html": page().replace("<head>", "<head><script src='a.js'></script>") }, { "main.js": "// TODO" }, json({ day: 5 })];
+  const bad = [{ LICENSE: null }, { "index.html": null }, { "tests/main.test.mjs": null }, { "index.html": page().replace(POLICY, "") }, { "index.html": page().replace("<head>", "<head><script src='a.js'></script>") }, { "main.js": "// TODO" }, { "README.md": `Made by Patch, an AI ${source.url}` }];
   for (const changes of bad) assert.notDeepEqual(await check(await project(changes), offline), [], JSON.stringify(changes).slice(0, 80));
 });
 
@@ -129,7 +129,7 @@ test("creates a repo, then publishes when the checks pass", async () => {
   const hub = fakeGithub();
   let pushes = 0;
   const go = async (changes, passed, reason) => publish({ folder: await project(json(changes)), sha: "abc", passed, reason, api: hub.api, push: async () => (pushes += 1) });
-  assert.equal(await go({ day: 1, status: "building" }, true), "");
+  assert.equal(await go({ status: "building" }, true), "");
   assert.deepEqual(hub.repos["count-things"].topics, ["patch-project", "made-by-ai", "building"]);
   assert.equal(await go({}, false, "his tests fail"), "his tests fail");
   assert.equal(hub.repos["count-things"].pages, undefined);
@@ -152,49 +152,49 @@ test("never touches other repos, and does one project at a time", async () => {
 test("archives a dropped project, with its reason", async () => {
   const hub = fakeGithub({ "count-things": { size: 1, topics: ["building"] } });
   const reason = { en: "It didn't count.", fr: "Ça ne comptait pas." };
-  const changes = { ...json({ day: 3, status: "dropped", reason }), "README.md": `Made by Patch, an AI ${source.url} ${reason.en}` };
+  const changes = { ...json({ status: "dropped", reason }), "README.md": `Made by Patch, an AI ${source.url} ${reason.en}` };
   assert.equal(await publish({ folder: await project(changes), sha: "abc", passed: true, api: hub.api, push: async () => {} }), "");
   assert.equal(hub.repos["count-things"].archived, true);
 });
 
-test("keeps every day in the history, and brings in changes to the workshop", async () => {
-  const base = join(root, "git");
-  await mkdir(base);
-  const git = (cwd, ...args) => execFileSync("git", ["-C", cwd, "-c", "user.name=T", "-c", "user.email=t@example.com", ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-  const [origin, shop, patch] = ["origin.git", "shop", "patch"].map((name) => join(base, name));
-  git(base, "init", "-q", "--bare", "-b", "main", origin);
-  git(base, "clone", "-q", origin, shop);
-  for (const name of ["start.mjs", "publish", "checks", "template"]) await cp(name, join(shop, name), { recursive: true });
-  git(shop, "add", "-A");
-  git(shop, "commit", "-qm", "workshop");
-  git(shop, "push", "-q", "origin", "HEAD:main");
-  git(base, "clone", "-q", origin, patch);
-  const start = () => execFileSync("node", ["start.mjs"], { cwd: patch, encoding: "utf8" });
+test("a project without a page is checked for what it is, and published without a demo", async () => {
+  const example = readme("```\n$ count 3\n1 2 3\n```\n");
+  const tool = { ...json({ type: "cli_tool" }), "index.html": null, "main.js": null, "README.md": example };
+  const on = async (changes) => (await check(await project({ ...tool, ...changes }), offline)).join("\n");
+  const own = (changes) => ({ "package.json": JSON.stringify({ name: "count", ...changes }) });
+  assert.equal(await on(own({ bin: "count.mjs" })), "");
+  assert.match(await on({ "README.md": readme() }), /needs an example/);
+  assert.match(await on(own({ scripts: { postinstall: "node steal.mjs" } })), /postinstall/);
+  assert.match(await on(own({ dependencies: { a: "1.0.0" } })), /package-lock/);
+  assert.match(await on({ ...own({ dependencies: { a: "github:x/y" } }), "package-lock.json": "{}" }), /must come from npm/);
 
-  assert.match(start(), /^NEW/);
-  for (const day of [1, 2]) {
-    if (day > 1) assert.match(start(), /^CONTINUE: do day 2/);
-    await writeFile(join(patch, "current/project.json"), JSON.stringify({ ...good, day, status: "building" }));
-    git(patch, "add", "-A");
-    git(patch, "commit", "-qm", `Day ${day}`);
-    git(patch, "push", "-q", "origin", "HEAD:claude/patch");
-    await writeFile(join(shop, "new.md"), `Change ${day}`);
-    git(shop, "add", "-A");
-    git(shop, "commit", "-qm", `change ${day}`);
-    git(shop, "push", "-q", "origin", "HEAD:main");
-  }
-  start();
-  assert.equal(await readFile(join(patch, "new.md"), "utf8"), "Change 2");
-  const log = git(patch, "log", "--format=%s");
-  assert.ok(log.includes("Day 1") && log.includes("Day 2"), log);
-  assert.match(await readFile(join(patch, ".git/config"), "utf8"), /patch-labs@users\.noreply/);
+  const hub = fakeGithub({ "count-things": { size: 1, topics: ["building"] } });
+  assert.equal(await publish({ folder: await project({ ...tool, ...own({}) }), sha: "abc", passed: true, api: hub.api, push: async () => {} }), "");
+  assert.equal(hub.repos["count-things"].pages, undefined);
+  assert.equal(hub.repos["count-things"].homepage, "");
+  assert.ok(hub.repos["count-things"].topics.includes("published"));
 });
 
-test("tells Patch what today is for", () => {
-  assert.match(today(undefined, undefined), /^NEW/);
-  assert.match(today({ ...good, day: 3, status: "building" }, { state: "success", description: "All good" }), /^CONTINUE: do day 4/);
-  assert.match(today({ ...good, day: 3, status: "building" }, { state: "success", description: "Saved, but: no h1" }), /do day 4.*no h1/);
-  assert.match(today(good, { state: "failure", description: "his tests fail" }), /^FIX/);
-  assert.match(today(good, undefined), /^WAIT/);
-  assert.match(today(good, { state: "success" }), /^NEW/);
+test("an extension can't ask for everything", async () => {
+  const on = async (manifest) => {
+    const files = { ...json({ type: "browser_extension" }), "index.html": null, "README.md": readme("```\nit counts\n```\n"), "manifest.json": JSON.stringify({ manifest_version: 3, ...manifest }) };
+    return (await check(await project(files), offline)).join("\n");
+  };
+  assert.equal(await on({ permissions: ["storage", "activeTab"] }), "");
+  assert.match(await on({ permissions: ["cookies"] }), /too much: cookies/);
+  assert.match(await on({ host_permissions: ["<all_urls>"] }), /too much/);
+  assert.match(await on({ content_scripts: [{ matches: ["https://*/*"] }] }), /too much/);
+  assert.match(await on({ manifest_version: 2 }), /version 3/);
+});
+
+test("GitHub only acts on finished sessions, and never on a prototype", async () => {
+  const text = (status) => JSON.stringify({ ...good, status });
+  const session = (ended) => JSON.stringify({ sessions: [{ started: "2027-01-01T06:00:00Z", ended }] });
+  assert.equal(nextStage(undefined, session("x")), "skip");
+  assert.equal(nextStage(text("prototype"), session("x")), "skip");
+  assert.equal(nextStage(text("building"), session(null)), "skip");
+  assert.equal(nextStage(text("building"), session("x")), "building");
+  assert.equal(nextStage("{", session("x")), "invalid");
+  const push = async () => assert.fail("pushed");
+  assert.match(await publish({ folder: await project(json({ status: "prototype" })), sha: "abc", passed: true, api: fakeGithub().api, push }), /stays in the workshop/);
 });

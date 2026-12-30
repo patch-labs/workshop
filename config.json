@@ -1,0 +1,8 @@
+{
+  "paused": false,
+  "sessionsPerWeek": 5,
+  "sessionMinutes": 45,
+  "sessionsPerProject": 8,
+  "reviewsPerProject": 2,
+  "fixesPerProblem": 3
+}

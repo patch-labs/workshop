@@ -3,7 +3,7 @@
   "title": "",
   "summary": { "en": "", "fr": "" },
   "source": { "title": "", "url": "" },
-  "day": 1,
+  "type": "",
   "step": { "en": "", "fr": "" },
-  "status": "building"
+  "status": "prototype"
 }

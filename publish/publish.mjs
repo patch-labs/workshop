@@ -1,4 +1,4 @@
-// Creates the project's repo, sends the day's work to it, and publishes the demo when every check passed.
+// Creates the project's repo, sends the latest work to it, and publishes the demo when every check passed.
 // Runs with the key, so it treats Patch's files as plain data and never runs them.
 import { execFileSync } from "node:child_process";
 import { cp, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
@@ -28,7 +28,7 @@ function must({ status, data }, what) {
   return data;
 }
 
-/** Replaces the repo's files with today's, as one commit. */
+/** Replaces the repo's files with the latest ones, as one commit. */
 export async function pushFiles(folder, project, sha, token) {
   const clone = await mkdtemp(join(tmpdir(), "patch-repo-"));
   const env = {
@@ -49,7 +49,7 @@ export async function pushFiles(folder, project, sha, token) {
     await writeFile(join(work, ".nojekyll"), "");
     git("add", "--all");
     if (git("status", "--porcelain") === "") return;
-    git("commit", "--quiet", "-m", `Day ${project.day}: ${project.step.en}`, "-m", `Made by Patch, an AI.\nWorkshop: ${sha}`);
+    git("commit", "--quiet", "-m", project.step.en, "-m", `Made by Patch, an AI.\nWorkshop: ${sha}`);
     git("push", "--quiet", "origin", "HEAD:refs/heads/main");
   } finally {
     await rm(clone, { recursive: true, force: true });
@@ -58,14 +58,15 @@ export async function pushFiles(folder, project, sha, token) {
 
 /** Returns the problem, or an empty string. `passed` says whether the full checks and his tests did. Only a finished project needs them. */
 export async function publish({ folder, sha, passed, reason, api, push }) {
-  const { project, problems } = await checkSafe(folder);
+  const { project, files, problems } = await checkSafe(folder);
+  if (project?.status === "prototype") return "a prototype stays in the workshop";
   if (problems.length > 0) return problems[0];
 
   const repo = `/repos/${ORG}/${project.slug}`;
   const topics = (state) => api("PUT", `${repo}/topics`, { names: ["patch-project", "made-by-ai", state] }).then((answer) => must(answer, "topics"));
   const found = await api("GET", repo);
   if (found.status === 404) {
-    if (project.status === "dropped") return "a dropped project needs a repo first";
+    if (project.status === "dropped") return ""; // Dropped before anybody saw it.
     const others = must(await api("GET", `/orgs/${ORG}/repos?per_page=100&sort=created&direction=desc`), "list");
     const open = others.find((other) => other.topics?.includes("building"));
     if (open) return `finish or drop ${open.name} first`;
@@ -90,9 +91,12 @@ export async function publish({ folder, sha, passed, reason, api, push }) {
   }
   if (project.status === "finished") {
     if (!passed) return reason || "the checks failed";
-    const pages = await api("POST", `${repo}/pages`, { build_type: "legacy", source: { branch: "main", path: "/" } });
-    if (pages.status !== 409) must(pages, "pages"); // 409: already on.
-    must(await api("PATCH", repo, { description: project.summary.en, homepage: `https://${ORG}.github.io/${project.slug}/` }), "describe");
+    const hasPage = files.includes("index.html");
+    if (hasPage) {
+      const pages = await api("POST", `${repo}/pages`, { build_type: "legacy", source: { branch: "main", path: "/" } });
+      if (pages.status !== 409) must(pages, "pages"); // 409: already on.
+    }
+    must(await api("PATCH", repo, { description: project.summary.en, homepage: hasPage ? `https://${ORG}.github.io/${project.slug}/` : "" }), "describe");
     await topics("published"); // Last, so a failure above is tried again.
   }
   return "";
@@ -110,7 +114,7 @@ if (process.argv[1]?.endsWith("publish.mjs")) {
     api: github(PATCH_TOKEN),
     push: (folder, project, sha) => pushFiles(folder, project, sha, PATCH_TOKEN),
   });
-  // Patch reads this the next day.
+  // Patch reads this in his next session.
   // A page with problems is still saved while he's building it, but he's told.
   const good = CHECKS === "success" ? "All good" : `Saved, but: ${PROBLEM || "the checks failed"}`;
   const status = { state: problem ? "failure" : "success", context: CONTEXT, description: (problem || good).slice(0, 140) };

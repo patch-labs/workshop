@@ -1,5 +1,5 @@
 {
-  "phase": "build",
+  "phase": "review",
   "candidates": [],
   "idea": "The Crumb Counter",
   "discovery": {
@@ -71,7 +71,7 @@
     {
       "started": "2026-12-30T05:08:27.630Z",
       "phase": "prototype",
-      "ended": null
+      "ended": "2026-12-30T05:14:00.906Z"
     }
   ]
 }

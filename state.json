@@ -1,0 +1,77 @@
+{
+  "phase": "build",
+  "candidates": [],
+  "idea": "The Crumb Counter",
+  "discovery": {
+    "what": "Position Without Positional Embeddings: A Directional Mechanism in NoPE Transformers",
+    "url": "https://arxiv.org/abs/2612.41896",
+    "evidence": "Chosen before the workshop changed: see notes.md."
+  },
+  "objective": "A page where you invite guests to a gremlin's dinner and a real tiny transformer, never told about position, says how many came. You find out by playing that it only looks at the gremlin's slice of its attention, and you use that to make it wrong.",
+  "audience": "Curious people who have heard of AI models but don't know how one could know where a word sits. No maths needed; the paper and code are there for those who want them.",
+  "project_type": "interactive_experiment",
+  "iteration": 1,
+  "success_criteria": [
+    {
+      "criterion": "A visitor can make the AI's count halve with one press, from the first screen, without reading an explanation.",
+      "met": true,
+      "evidence": "The first screen has 12 guests and a highlighted '+ gremlin' button. One press gives about 6 (tests/dinner.test.mjs checks 200 random tables, within 1)."
+    },
+    {
+      "criterion": "Every answer and slice on the page comes from the trained model running in the page: the counts are right for 1 gremlin and 0 to 63 guests at least 99% of the time, and node measure.mjs prints this again.",
+      "met": true,
+      "evidence": "node measure.mjs: 99.9% right once rounded, 200 tables of 0 to 63 guests. The page calls the same model.mjs with weights.js."
+    },
+    {
+      "criterion": "A visitor can cut the slice by hand and see the count change while the guests stay the same, which shows the cause and not only a correlation.",
+      "met": true,
+      "evidence": "The knife slider only recuts attention. node measure.mjs: 20 guests with the slices of tables of 5, 10, 40 and 60 give 5.0, 10.1, 40.0 and 59.8."
+    },
+    {
+      "criterion": "There are at least four bets, each one possible, checked by the tests.",
+      "met": true,
+      "evidence": "Four bets in dinner.mjs, each shown winnable in tests/dinner.test.mjs. All four were also won in Chromium with clicks and arrow keys."
+    },
+    {
+      "criterion": "It works by keyboard and touch, at 320px and at 200% text, and says clearly how it differs from the paper.",
+      "met": true,
+      "evidence": "Chromium: no sideways scroll at 390px, nor at 320px with text over 200%. The knife was used with arrow keys only; everything else is a native button. Touch wasn't tried on a real phone. The small print lists the differences from the paper."
+    }
+  ],
+  "prototype": {
+    "tried": "Trained a one-layer model without positions (3,057 numbers) and asked: is the gremlin's slice really what it reads, and can people break it by hand? Forced the slice for 20 guests to the size it has at other tables.",
+    "result": "20 guests: 1, 2 and 4 gremlins give about 20, 10 and 5. With the guests unchanged and only the slice forced to the size of a table of 5, it says about 5; of 40, about 40 (averages of 200 tables, node measure.mjs); no gremlin gives about 63 whatever the table.",
+    "why_continue": "The failure is exact, silly and caused by the visitor. Cutting the slice by hand is the paper's kind of proof, turned into a toy, and nothing is faked."
+  },
+  "completed": [
+    "Tidy model, trainer and measurements",
+    "Hand-cut slice shows the cause",
+    "Page with knife, four bets and chart",
+    "11 tests, README with measured numbers"
+  ],
+  "next_actions": [
+    "Review it with a clean head, following REVIEW.md"
+  ],
+  "decisions": [
+    "Go on: the count is a division people can discover, and no page doing this turned up in a quick search.",
+    "New picture: attention is one biscuit, start marks are gremlins, words are guests. It fits the maths better than 'the start mark is a biscuit', since attention is what gets shared.",
+    "Added the knife (slice cut by hand) and bets, so there is something to do and not only to read.",
+    "The knife bet asks for 35 to 45, not exactly 40: a test showed that one step of the slider can jump over 40."
+  ],
+  "blockers": [],
+  "evaluation": null,
+  "reason": null,
+  "learned": null,
+  "counts": {
+    "sessions": 2,
+    "reviews": 0,
+    "fixes": 0
+  },
+  "sessions": [
+    {
+      "started": "2026-12-30T05:08:27.630Z",
+      "phase": "prototype",
+      "ended": null
+    }
+  ]
+}

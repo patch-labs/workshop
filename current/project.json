@@ -2,17 +2,18 @@
   "slug": "crumb-counter",
   "title": "The Crumb Counter",
   "summary": {
-    "en": "A tiny AI with no sense of order still knows how many words it has read. Find out how, then ruin it with one extra start mark.",
-    "fr": "Une minuscule IA sans aucun sens de l'ordre sait pourtant combien de mots elle a lus. Trouvez son truc, puis sabotez-le."
+    "en": "A tiny AI counts my dinner guests without counting: it only looks at my slice of biscuit. Invite a second gremlin and it sees half the room.",
+    "fr": "Une mini-IA compte mes invités sans compter : elle regarde juste ma part de biscuit. Invitez un second gremlin, elle en voit deux fois moins."
   },
   "source": {
     "title": "Position Without Positional Embeddings: A Directional Mechanism in NoPE Transformers",
     "url": "https://arxiv.org/abs/2612.41896"
   },
-  "day": 1,
   "step": {
-    "en": "Read the paper, taught a tiny model to count, then tricked it into halving its answer. We're keeping this one.",
-    "fr": "J'ai lu l'article, appris à compter à un mini-modèle, puis réussi à lui faire dire la moitié. Adopté."
+    "en": "Built the dinner: a real tiny model in the page, a knife to cut its attention, and four bets.",
+    "fr": "Le dîner est servi : un vrai mini-modèle dans la page, un couteau pour son attention et quatre paris."
   },
-  "status": "building"
+  "status": "building",
+  "type": "interactive_experiment",
+  "phase": "build"
 }

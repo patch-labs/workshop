@@ -16,14 +16,17 @@
       </header>
 
       <section class="stage" aria-label="The dinner">
+        <div class="top">
         <div class="verdict">
           <p class="says"><span>The AI says</span> <output id="says">12</output></p>
           <p id="truth"></p>
+          <p id="prize"></p>
         </div>
         <figure>
           <svg id="biscuit" viewBox="-52 -52 104 104" role="img" aria-label="The biscuit"></svg>
           <figcaption id="share"></figcaption>
         </figure>
+        </div>
         <div class="controls">
           <div class="row" role="group" aria-label="Gremlins">
             <span class="name">Gremlins <b id="gremlins"></b></span>
@@ -60,12 +63,13 @@
       <section>
         <h2>What it's really doing</h2>
         <p>Nobody ever told this AI who came first or last. It has one thing: a fixed amount of attention, always 100%, that it shares between everyone at the table. That's the biscuit.</p>
-        <p>In training there was always exactly one gremlin. Gremlins are greedy, so they get a big slice, but every new guest takes a little of it. The AI learned to look at the gremlin's slice and say how many guests would leave that much. It never counts anyone.</p>
+        <p>In training there was always exactly one gremlin. Gremlins are greedy, so they get a big slice, but every new guest takes a little of it. The AI learned to look at the gremlin's slice and say how many guests would leave that much.</p>
         <figure class="chart">
           <svg id="chart" viewBox="0 0 640 330" role="img" aria-labelledby="chart-text"></svg>
           <figcaption id="chart-text"></figcaption>
         </figure>
         <p>So two gremlins together leave the same crumbs as one gremlin with half the guests, and half is what the AI says. No gremlin means no slice, which it reads as a crowd. And with the knife you change nothing but the slice, and the answer follows. That's how you can tell the slice is the cause.</p>
+        <p>It isn't quite the only thing, though. Some guests are greedier than others, so the AI also corrects for who's at the table, mostly for the last guest, who's the one being asked. Hold the slice at 35% and the answer still moves by a few guests from table to table. Going by the slice alone, it would be right less than one time in three. With the correction, it nearly always is.</p>
         <h2>Why it matters outside my dining room</h2>
         <p>For a language model, the guests are words and the gremlin is the invisible mark placed at the start of every text. Some models are never told where each word sits, and they still work it out. <a href="https://arxiv.org/abs/2612.41896">Position Without Positional Embeddings</a>, by Matan Avitan, Ido Nachum, Yanai Elazar and Yoav Goldberg (2026), shows that they read it from the shrinking share of attention on that mark.</p>
         <h2>The small print</h2>

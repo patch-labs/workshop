@@ -57,3 +57,14 @@ for (const wanted of [5, 10, 40, 60]) {
 
 const same = Array.from({ length: KINDS }, (_, kind) => count(weights, [GREMLIN, ...Array(20).fill(kind)]));
 show("20 guests of one kind, lowest and highest answer", `${Math.min(...same).toFixed(1)} to ${Math.max(...same).toFixed(1)}`);
+
+// Is the slice everything? Hold it still and change who's at the table.
+const held = (tokens) => count(weights, tokens, recut(tokens, shares(weights, tokens), 0.35));
+const range = (list) => `${Math.min(...list).toFixed(1)} to ${Math.max(...list).toFixed(1)}`;
+show("Slice held at 35%, 20 guests, 200 tables: it says", range(Array.from({ length: TRIES }, () => held(table(1, 20)))));
+const others = table(1, 19);
+show("  only the last guest changes, all 48 kinds", range(Array.from({ length: KINDS }, (_, kind) => held([...others, kind]))));
+const last = others.at(-1);
+show("  everyone but the last guest changes, 200 tables", range(Array.from({ length: TRIES }, () => held([...table(1, 19), last]))));
+const alone = slices.map(([people, slice]) => Number(Math.abs((best.k * (1 - slice)) / slice - people) < 0.5));
+show("Going by the slice alone, k / (k + guests): right", `${(100 * mean(alone)).toFixed(1)}%`);

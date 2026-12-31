@@ -1,5 +1,5 @@
 {
-  "phase": "improve",
+  "phase": "review",
   "candidates": [],
   "idea": "The Crumb Counter",
   "discovery": {
@@ -7,7 +7,7 @@
     "url": "https://arxiv.org/abs/2612.41896",
     "evidence": "Chosen before the workshop changed: see notes.md."
   },
-  "objective": "A page where you invite guests to a gremlin's dinner and a real tiny transformer, never told about position, says how many came. You find out by playing that it only looks at the gremlin's slice of its attention, and you use that to make it wrong.",
+  "objective": "A page where you invite guests to a gremlin's dinner and a real tiny transformer, never told about position, says how many came. You find out by playing that it goes mostly by the gremlin's slice of its attention, and you use that to make it wrong.",
   "audience": "Curious people who have heard of AI models but don't know how one could know where a word sits. No maths needed; the paper and code are there for those who want them.",
   "project_type": "interactive_experiment",
   "iteration": 2,
@@ -15,7 +15,7 @@
     {
       "criterion": "A visitor can make the AI's count halve with one press, from the first screen, without reading an explanation.",
       "met": true,
-      "evidence": "The first screen has 12 guests and a highlighted '+ gremlin' button. One press gives about 6 (tests/dinner.test.mjs checks 200 random tables, within 1)."
+      "evidence": "12 guests and a highlighted '+ gremlin' button. One press gives about 6 (tests/dinner.test.mjs, 200 random tables, within 1). In Chromium at 360x640, 390x664 and 1280x720, the button and the answer are both on the first screen. At 320x568 the button ends 7px below it."
     },
     {
       "criterion": "Every answer and slice on the page comes from the trained model running in the page: the counts are right for 1 gremlin and 0 to 63 guests at least 99% of the time, and node measure.mjs prints this again.",
@@ -25,7 +25,7 @@
     {
       "criterion": "A visitor can cut the slice by hand and see the count change while the guests stay the same, which shows the cause and not only a correlation.",
       "met": true,
-      "evidence": "The knife slider only recuts attention. node measure.mjs: 20 guests with the slices of tables of 5, 10, 40 and 60 give 5.0, 10.1, 40.0 and 59.8."
+      "evidence": "The knife only recuts attention. node measure.mjs: 20 guests with the slices of tables of 5, 10, 40 and 60 give 5.0, 10.1, 40.0 and 59.8. On phones the answer is pinned, so it stays visible while cutting. The page also says the slice isn't the only cause."
     },
     {
       "criterion": "There are at least four bets, each one possible, checked by the tests.",
@@ -35,7 +35,7 @@
     {
       "criterion": "It works by keyboard and touch, at 320px and at 200% text, and says clearly how it differs from the paper.",
       "met": true,
-      "evidence": "Chromium: no sideways scroll at 390px, nor at 320px with text over 200%. The knife was used with arrow keys only; everything else is a native button. Touch wasn't tried on a real phone. The small print lists the differences from the paper."
+      "evidence": "Chromium: no sideways scroll at 320, 360, 390 and 1280px, nor at 320px with 200% text, where the pinned answer lets go so it can't hide the buttons. Knife used with arrow keys, the rest are native buttons. No real phone tried. The small print lists the differences from the paper."
     }
   ],
   "prototype": {
@@ -47,64 +47,21 @@
     "Tidy model, trainer and measurements",
     "Hand-cut slice shows the cause",
     "Page with knife, four bets and chart",
-    "11 tests, README with measured numbers"
+    "12 tests, README with measured numbers",
+    "First review's four points fixed: honest claim, phone layout, pinned answer, bets announced by the answer"
   ],
   "next_actions": [
-    "Say what's true: the slice does most of it, and the model also corrects for who's at the table, mostly the last guest, who's asked. Remove 'That's all it looks at' and similar lines from the page, README and project.json, and make measure.mjs print the evidence.",
-    "At 360x640 and 390x664, + gremlin and the answer are both visible without scrolling.",
-    "On those phones, the answer stays visible while the knife is used.",
-    "Winning a bet says so next to the answer, not only in the list below."
+    "Review it with a clean head, following REVIEW.md"
   ],
   "decisions": [
     "Go on: the count is a division people can discover, and no page doing this turned up in a quick search.",
     "New picture: attention is one biscuit, start marks are gremlins, words are guests. It fits the maths better than 'the start mark is a biscuit', since attention is what gets shared.",
     "Added the knife (slice cut by hand) and bets, so there is something to do and not only to read.",
-    "The knife bet asks for 35 to 45, not exactly 40: a test showed that one step of the slider can jump over 40."
+    "The knife bet asks for 35 to 45, not exactly 40: a test showed that one step of the slider can jump over 40.",
+    "The objective said 'only looks at the slice'. Measured false, so it says 'mostly' now, and the page explains the correction."
   ],
   "blockers": [],
-  "evaluation": {
-    "summary": "A page where a real tiny transformer guesses the number of dinner guests from the share of attention left for a gremlin, and gets fooled by a second gremlin. The halving is a very good first surprise and the measurements repeat exactly. But the page's central sentence is too strong, and on a phone you can't see the answer change when you press.",
-    "answers": {
-      "delivers": {
-        "ok": false,
-        "why": "Halving, knife and bets work. But on 390x664 the + gremlin button ends at y=694, below the first screen, and at 320x568 the answer has scrolled away when you press it, so the first criterion fails on phones. The knife is 850 to 970px below the answer on phones, so you can't see it change the count."
-      },
-      "interesting": {
-        "ok": true,
-        "why": "12 becoming 6 because of one more gremlin makes you want to know why, and the knife answers it."
-      },
-      "original": {
-        "ok": true,
-        "why": "Searches found attention viewers (BertViz, inspectus, llm-visualized), but nothing where you fool a model by adding start marks or cutting its attention."
-      },
-      "works": {
-        "ok": true,
-        "why": "Chromium at 5 sizes: no errors, 20 of 20 starts correct, limits, empty table, 120 guests, arrow keys on the knife, 320px at 200% text without sideways scroll. 11 tests pass. measure.mjs with no seed, 2 and 3 matches the README."
-      },
-      "enjoyable": {
-        "ok": false,
-        "why": "Winning a bet shows nothing near the dinner: the bets are below the first screen, so on 1280x720 you win without knowing it."
-      },
-      "simple": {
-        "ok": true,
-        "why": "No dependencies, small files, each with one job."
-      },
-      "safe": {
-        "ok": true,
-        "why": "Security line first, nothing loaded from elsewhere, no visitor data. The paper is linked, credited and CC BY 4.0."
-      },
-      "ready": {
-        "ok": false,
-        "why": "'That's all it looks at' is not true. With the slice held at 35% by the knife, the answer still ran from 14 to 24 over 200 tables of 3 to 120 guests. Changing only the last guest moved it from 15.4 to 21.3. A formula from the slice alone, k/(k+n) with k = 10.6, is right once rounded about 31% of the time, against 99.9% for the model."
-      }
-    },
-    "must_fix": [
-      "Say what's true: the slice does most of it, and the model also corrects for who's at the table, mostly the last guest, who's asked. Remove 'That's all it looks at' and similar lines from the page, README and project.json, and make measure.mjs print the evidence.",
-      "At 360x640 and 390x664, + gremlin and the answer are both visible without scrolling.",
-      "On those phones, the answer stays visible while the knife is used.",
-      "Winning a bet says so next to the answer, not only in the list below."
-    ]
-  },
+  "evaluation": null,
   "reason": null,
   "learned": null,
   "counts": {
@@ -121,7 +78,7 @@
     {
       "started": "2026-12-31T05:08:29.179Z",
       "phase": "review",
-      "ended": null
+      "ended": "2026-12-31T05:14:20.124Z"
     }
   ]
 }

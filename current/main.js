@@ -13,6 +13,7 @@ const start = () => ({ gremlins: 1, guests: someGuests(12), slice: null });
 
 let dinner = start();
 const won = new Set();
+let prize = "";
 
 const ACTIONS = {
   "gremlin+": { can: () => dinner.gremlins < MOST.gremlins, go: () => dinner.gremlins++ },
@@ -47,7 +48,7 @@ function drawBiscuit({ tokens, biscuit, share }) {
     return `<path d="M0 0L${point(from, 50)}A50 50 0 ${size > 0.5 ? 1 : 0} 1 ${point(at, 50)}Z" fill="${color}" stroke="#fff" stroke-width="${biscuit.length > 60 ? 0.2 : 0.6}"/>`;
   });
   find("biscuit").innerHTML = wedges.join("") || '<circle r="49" fill="none" stroke="#d9d6e3" stroke-width="2" stroke-dasharray="4 4"/>';
-  const text = tokens.length === 0 ? "An empty plate." : dinner.gremlins === 0 ? "No gremlin, no slice. It panics." : `${dinner.gremlins === 1 ? "The gremlin's slice" : "The gremlins' slices"}: ${percent(share)}. That's all it looks at.`;
+  const text = tokens.length === 0 ? "An empty plate." : dinner.gremlins === 0 ? "No gremlin, no slice. It panics." : `${dinner.gremlins === 1 ? "The gremlin's slice" : "The gremlins' slices"}: ${percent(share)}.`;
   find("share").textContent = text;
   find("biscuit").setAttribute("aria-label", `The AI's attention, drawn as a biscuit. ${text}`);
 }
@@ -81,7 +82,7 @@ function drawChart({ share, says }) {
     line(curve.map((part, i) => `${i ? "L" : "M"}${x(i + 1).toFixed(1)} ${y(part).toFixed(1)}`).join(""), "#c48f4c", 'stroke-width="5" stroke-linejoin="round"'),
     known ? line(`M70 ${y(share)}H${x(says)}V270`, PURPLE, 'stroke-width="3" stroke-dasharray="7 5"') + `<circle cx="${x(says)}" cy="${y(share)}" r="8" fill="${PURPLE}"/>` : "",
   ].join("");
-  find("chart-text").textContent = `Brown: the gremlin's slice as guests arrive, measured in this page. ${known ? `Dashed: your table now. A slice of ${percent(share)} is what about ${plural(says, "guest")} would leave, so it says ${says}.` : "Your table is off the chart now: it never saw a slice like that in training, so it makes something up."}`;
+  find("chart-text").textContent = `Brown: the gremlin's slice as guests arrive, measured in this page. ${known ? `Dashed: your table now, with a slice of ${percent(share)} and an answer of ${says}. The dot can miss the line a little, because every table has its own appetites.` : "Your table is off the chart now: it never saw a slice like that in training, so it makes something up."}`;
 }
 
 function drawBets(says) {
@@ -107,6 +108,9 @@ function draw() {
   drawTable(served);
   drawChart(served);
   const fresh = drawBets(says);
+  // Said next to the answer too: the list is usually below the screen.
+  if (fresh.length > 0) prize = `✓ Bet won: ${fresh.map((bet) => bet.title).join(", ")}. ${won.size} of ${BETS.length}.`;
+  find("prize").textContent = prize;
 
   // Buttons stay focusable at their limit, so the keyboard doesn't lose its place.
   for (const button of document.querySelectorAll("[data-do]")) button.setAttribute("aria-disabled", String(!ACTIONS[button.dataset.do].can()));
@@ -115,6 +119,10 @@ function draw() {
   if (dinner.slice === null) knife.value = share * 100;
   knife.setAttribute("aria-valuetext", `${percent(share)} for the gremlins`);
   find("knife-note").textContent = knife.disabled ? "You need a gremlin and a guest to cut between." : dinner.slice === null ? "The AI is cutting. Drag to overrule it: the guests won't change, only the slice." : "You're cutting. Same guests, new slice, new answer.";
+
+  // On a phone the answer stays in sight, unless large text would make it hide the buttons.
+  const top = document.querySelector(".top");
+  top.classList.toggle("pinned", top.offsetHeight < innerHeight / 2);
 
   clearTimeout(speaking);
   speaking = setTimeout(() => {
@@ -125,6 +133,7 @@ function draw() {
 document.addEventListener("click", ({ target }) => {
   const action = ACTIONS[target.closest("[data-do]")?.dataset.do];
   if (!action?.can()) return;
+  prize = "";
   action.go();
   if (!action.keepsSlice) dinner.slice = null;
   draw();
@@ -133,9 +142,5 @@ find("knife").addEventListener("input", ({ target }) => {
   dinner.slice = Math.min(KNIFE.max, Math.max(KNIFE.min, target.value / 100));
   draw();
 });
-let width = innerWidth;
-addEventListener("resize", () => {
-  if (innerWidth !== width) draw();
-  width = innerWidth;
-});
+addEventListener("resize", draw);
 draw();

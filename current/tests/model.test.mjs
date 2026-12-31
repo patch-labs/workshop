@@ -76,3 +76,14 @@ test("training starts to work, and gives the same model for the same seed", () =
   assert.deepEqual(short, train(1, { steps: 30 }));
   assert.equal(short.embed.length, (KINDS + 1) * WIDTH);
 });
+
+test("the slice matters most, but it isn't everything", () => {
+  const random = dice(8);
+  const held = (slice) => Array.from({ length: 100 }, () => {
+    const tokens = table(1, 20, random);
+    return count(weights, tokens, recut(tokens, shares(weights, tokens), slice));
+  });
+  const [small, big] = [held(0.2), held(0.6)];
+  assert.ok(Math.min(...small) > 2 * Math.max(...big), "the slice moves the answer more than the guests do");
+  assert.ok(Math.max(...small) - Math.min(...small) > 2, "the same slice doesn't always give the same answer");
+});

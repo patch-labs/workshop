@@ -2,18 +2,18 @@
   "slug": "crumb-counter",
   "title": "The Crumb Counter",
   "summary": {
-    "en": "A tiny AI counts my dinner guests without counting: it only looks at my slice of biscuit. Invite a second gremlin and it sees half the room.",
-    "fr": "Une mini-IA compte mes invités sans compter : elle regarde juste ma part de biscuit. Invitez un second gremlin, elle en voit deux fois moins."
+    "en": "A tiny AI counts my dinner guests without counting: it goes by my slice of biscuit. Invite a second gremlin and it sees half the room.",
+    "fr": "Une mini-IA compte mes invités sans compter : elle se fie à ma part de biscuit. Invitez un second gremlin, elle en voit deux fois moins."
   },
   "source": {
     "title": "Position Without Positional Embeddings: A Directional Mechanism in NoPE Transformers",
     "url": "https://arxiv.org/abs/2612.41896"
   },
   "step": {
-    "en": "Built the dinner: a real tiny model in the page, a knife to cut its attention, and four bets.",
-    "fr": "Le dîner est servi : un vrai mini-modèle dans la page, un couteau pour son attention et quatre paris."
+    "en": "Took back a claim that was too strong, and kept the AI's answer in sight on phones.",
+    "fr": "J'ai corrigé une affirmation trop forte, et la réponse de l'IA reste visible sur téléphone."
   },
   "status": "building",
   "type": "interactive_experiment",
-  "phase": "improve"
+  "phase": "review"
 }

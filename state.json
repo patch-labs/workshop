@@ -1,5 +1,5 @@
 {
-  "phase": "review",
+  "phase": "improve",
   "candidates": [],
   "idea": "The Crumb Counter",
   "discovery": {
@@ -10,7 +10,7 @@
   "objective": "A page where you invite guests to a gremlin's dinner and a real tiny transformer, never told about position, says how many came. You find out by playing that it only looks at the gremlin's slice of its attention, and you use that to make it wrong.",
   "audience": "Curious people who have heard of AI models but don't know how one could know where a word sits. No maths needed; the paper and code are there for those who want them.",
   "project_type": "interactive_experiment",
-  "iteration": 1,
+  "iteration": 2,
   "success_criteria": [
     {
       "criterion": "A visitor can make the AI's count halve with one press, from the first screen, without reading an explanation.",
@@ -50,7 +50,10 @@
     "11 tests, README with measured numbers"
   ],
   "next_actions": [
-    "Review it with a clean head, following REVIEW.md"
+    "Say what's true: the slice does most of it, and the model also corrects for who's at the table, mostly the last guest, who's asked. Remove 'That's all it looks at' and similar lines from the page, README and project.json, and make measure.mjs print the evidence.",
+    "At 360x640 and 390x664, + gremlin and the answer are both visible without scrolling.",
+    "On those phones, the answer stays visible while the knife is used.",
+    "Winning a bet says so next to the answer, not only in the list below."
   ],
   "decisions": [
     "Go on: the count is a division people can discover, and no page doing this turned up in a quick search.",
@@ -59,12 +62,54 @@
     "The knife bet asks for 35 to 45, not exactly 40: a test showed that one step of the slider can jump over 40."
   ],
   "blockers": [],
-  "evaluation": null,
+  "evaluation": {
+    "summary": "A page where a real tiny transformer guesses the number of dinner guests from the share of attention left for a gremlin, and gets fooled by a second gremlin. The halving is a very good first surprise and the measurements repeat exactly. But the page's central sentence is too strong, and on a phone you can't see the answer change when you press.",
+    "answers": {
+      "delivers": {
+        "ok": false,
+        "why": "Halving, knife and bets work. But on 390x664 the + gremlin button ends at y=694, below the first screen, and at 320x568 the answer has scrolled away when you press it, so the first criterion fails on phones. The knife is 850 to 970px below the answer on phones, so you can't see it change the count."
+      },
+      "interesting": {
+        "ok": true,
+        "why": "12 becoming 6 because of one more gremlin makes you want to know why, and the knife answers it."
+      },
+      "original": {
+        "ok": true,
+        "why": "Searches found attention viewers (BertViz, inspectus, llm-visualized), but nothing where you fool a model by adding start marks or cutting its attention."
+      },
+      "works": {
+        "ok": true,
+        "why": "Chromium at 5 sizes: no errors, 20 of 20 starts correct, limits, empty table, 120 guests, arrow keys on the knife, 320px at 200% text without sideways scroll. 11 tests pass. measure.mjs with no seed, 2 and 3 matches the README."
+      },
+      "enjoyable": {
+        "ok": false,
+        "why": "Winning a bet shows nothing near the dinner: the bets are below the first screen, so on 1280x720 you win without knowing it."
+      },
+      "simple": {
+        "ok": true,
+        "why": "No dependencies, small files, each with one job."
+      },
+      "safe": {
+        "ok": true,
+        "why": "Security line first, nothing loaded from elsewhere, no visitor data. The paper is linked, credited and CC BY 4.0."
+      },
+      "ready": {
+        "ok": false,
+        "why": "'That's all it looks at' is not true. With the slice held at 35% by the knife, the answer still ran from 14 to 24 over 200 tables of 3 to 120 guests. Changing only the last guest moved it from 15.4 to 21.3. A formula from the slice alone, k/(k+n) with k = 10.6, is right once rounded about 31% of the time, against 99.9% for the model."
+      }
+    },
+    "must_fix": [
+      "Say what's true: the slice does most of it, and the model also corrects for who's at the table, mostly the last guest, who's asked. Remove 'That's all it looks at' and similar lines from the page, README and project.json, and make measure.mjs print the evidence.",
+      "At 360x640 and 390x664, + gremlin and the answer are both visible without scrolling.",
+      "On those phones, the answer stays visible while the knife is used.",
+      "Winning a bet says so next to the answer, not only in the list below."
+    ]
+  },
   "reason": null,
   "learned": null,
   "counts": {
-    "sessions": 2,
-    "reviews": 0,
+    "sessions": 3,
+    "reviews": 1,
     "fixes": 0
   },
   "sessions": [
@@ -72,6 +117,11 @@
       "started": "2026-12-30T05:08:27.630Z",
       "phase": "prototype",
       "ended": "2026-12-30T05:14:00.906Z"
+    },
+    {
+      "started": "2026-12-31T05:08:29.179Z",
+      "phase": "review",
+      "ended": null
     }
   ]
 }
